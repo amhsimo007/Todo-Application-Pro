@@ -8,7 +8,7 @@ Todo App Pro lets you add, complete, and delete tasks directly in the browser. T
 
 ## Files
 
-- `indix.html` - main HTML page for the app
+- `index.html` - main HTML page for the app
 - `style.css` - app styling
 - `app.js` - JavaScript logic for task creation, completion, deletion, and storage
 - `icons/` - SVG icons used in the UI
