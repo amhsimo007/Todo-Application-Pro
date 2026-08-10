@@ -4,6 +4,7 @@
     --secondary-color: #4A4D57;
     --accent-color: #00FFC4;
     --text-color: #F9F9F9;
+    --button-color: #0d1c70b9;
 }
 
 * {
@@ -96,8 +97,8 @@ h1 {
     font-weight: bold;
     line-height: 160%;
     letter-spacing: 1px;
-    width: 70%;
     caret-color: var(--accent-color);
+    flex-grow: 1;
 }
 
 .container .form input::placeholder {
@@ -108,16 +109,17 @@ h1 {
     letter-spacing: 1px;
 }
 
-.container .form .add-task-button {
+.container .form .add-task-button,
+.delete-all-task-button,
+.cancel-edit-button {
     background-color: var(--accent-color);
     padding: 15px 20px;
     border-radius: 25px;
-    color: var(--text-color);
+    color: var(--button-color);
     font-size: 24px;
     font-weight: bold;
     line-height: 160%;
     letter-spacing: 1px;
-    width: 30%;
     cursor: pointer;
 }
 
@@ -138,13 +140,18 @@ h1 {
     transition: 200ms ease;
 }
 
-.container .tasks-list .task .delete-button {
+.container .tasks-list .task .delete-button,
+.edit-button {
     padding: 3px;
     display: flex;
     justify-content: center;
     align-self: center;
     cursor: pointer;
     transition: 200ms ease;
+}
+
+.task .edit-button:hover svg {
+    fill: #04f831;
 }
 
 .task .delete-button:hover svg {
@@ -208,16 +215,15 @@ input[type="checkbox"] {
         flex-direction: column;
     }
 
-    .container .form .task-input {
-        width: 100%;
-    }
-
-    .container .form .add-task-button {
+    .container .form .task-input,
+    .add-task-button,
+    .delete-all-task-button,
+    .cancel-edit-button {
         width: 100%;
     }
 }
 
-@media (min-width: 768px) {
+@media (min-width: 425px) and (max-width: 769px) {
 
     .container {
         padding: 26px;
@@ -237,11 +243,21 @@ input[type="checkbox"] {
         flex-direction: column;
     }
 
-    .container .form .task-input {
+    .container .form .task-input,
+    .add-task-button,
+    .delete-all-task-button,
+    .cancel-edit-button {
         width: 100%;
     }
+}
 
-    .container .form .add-task-button {
+@media (min-width: 1024px) {
+    .container .form {
+        flex-wrap: wrap;
+    }
+
+    .container .form .delete-all-task-button,
+    .cancel-edit-button {
         width: 100%;
     }
 }

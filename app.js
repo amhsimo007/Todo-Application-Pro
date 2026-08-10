@@ -2,8 +2,11 @@ const form = document.getElementById("form");
 const taskInput = document.getElementById("task-input");
 const addTaskButton = document.getElementById("add-task-button");
 const tasksListUl = document.getElementById("tasks-list");
+const deleteAll = document.getElementById("delete-all-task-button");
+const cancelEditButton = document.getElementById("cancel-edit-button");
 
 let allTask = getTask();
+let editingTaskIndex = null;
 updateTaskList();
 
 form.addEventListener("submit", function (event) {
@@ -13,25 +16,49 @@ form.addEventListener("submit", function (event) {
 
 function updateTaskList() {
     tasksListUl.innerHTML = "";
-    allTask.forEach((task, taskIndex) => {
-        taskItem = createTaskItem(task, taskIndex);
+    allTask.forEach(function (task, taskIndex) {
+        const taskItem = createTaskItem(task, taskIndex);
         tasksListUl.appendChild(taskItem);
     })
 }
 
 function addTask() {
+
     const taskText = taskInput.value.trim();
-    if (taskText.length > 0) {
+
+    if (taskText.length === 0) {
+        return;
+    }
+
+    // EDIT
+    if (editingTaskIndex !== null) {
+
+        allTask[editingTaskIndex].text = taskText;
+
+        editingTaskIndex = null;
+
+    }
+
+    // ADD
+    else {
+
         const taskObject = {
             text: taskText,
             completed: false
-        }
+        };
+
         allTask.push(taskObject);
-        updateTaskList();
-        saveTask()
-        taskInput.value = "";
     }
+
+    saveTask();
+
+    updateTaskList();
+
+    taskInput.value = "";
+
+    addTaskButton.textContent = "Add Task";
 }
+
 
 function createTaskItem(task, taskIndex) {
     const taskId = "task-" + taskIndex;
@@ -55,7 +82,18 @@ function createTaskItem(task, taskIndex) {
                     <label for="${taskId}" class="task-text"
                         >${taskText}</label
                     >
-                    <button class="delete-button" id="delete-button">
+                    <button class="edit-button">
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            height="24px"
+                            viewBox="0 -960 960 960"
+                            width="24px"
+                            fill="#e3e3e3">
+                            <path
+                             d="M200-200h57l391-391-57-57-391 391v57Zm-80 80v-170l528-527q12-11 26.5-17t30.5-6q16 0 31 6t26 18l55 56q12 11 17.5 26t5.5 30q0 16-5.5 30.5T817-647L290-120H120Zm640-584-56-56 56 56Zm-141 85-28-29 57 57-29-28Z" />
+                        </svg>
+                    </button>
+                    <button class="delete-button">
                         <svg
                             fill="var(--secondary-color)"
                             xmlns="http://www.w3.org/2000/svg"
@@ -68,16 +106,23 @@ function createTaskItem(task, taskIndex) {
                         </svg>
                     </button>
     `
-    const deleteButton = taskLi.querySelector("#delete-button");
+    const editButton = taskLi.querySelector(".edit-button");
+    editButton.addEventListener("click", function () {
+        editTaskItem(taskIndex);
+    })
+
+    const deleteButton = taskLi.querySelector(".delete-button");
     deleteButton.addEventListener("click", function () {
         deleteTaskItem(taskIndex);
     })
+
     const checkbox = taskLi.querySelector("input");
+    checkbox.checked = task.completed;
     checkbox.addEventListener("change", function () {
         allTask[taskIndex].completed = checkbox.checked;
         saveTask();
     })
-    checkbox.checked = task.completed;
+
     return taskLi;
 }
 
@@ -87,8 +132,29 @@ function saveTask() {
 }
 
 function getTask() {
-    const task = localStorage.getItem("task") || "[]";
-    return JSON.parse(task);
+
+    const task = localStorage.getItem("task");
+
+    if (!task) {
+        return [];
+    }
+
+    try {
+
+        const parsedTask = JSON.parse(task);
+
+        if (Array.isArray(parsedTask)) {
+            return parsedTask;
+        }
+
+        return [];
+
+    } catch (error) {
+
+        console.error("Invalid task data:", error);
+
+        return [];
+    }
 }
 
 function deleteTaskItem(taskIndex) {
@@ -97,59 +163,43 @@ function deleteTaskItem(taskIndex) {
     updateTaskList();
 }
 
+function editTaskItem(taskIndex) {
 
+    const task = allTask[taskIndex];
 
+    if (!task) return;
 
+    editingTaskIndex = taskIndex;
 
+    taskInput.value = task.text;
 
+    addTaskButton.textContent = "Edit Task";
 
+    taskInput.focus();
+}
 
+deleteAll.addEventListener("click", function () {
+    deleteAllTask();
+})
 
+function deleteAllTask() {
+    confirm("are you sure ?")
+    localStorage.clear();
+    allTask = [];
+    saveTask();
+    updateTaskList();
 
+}
 
+cancelEditButton.addEventListener("click", function () {
+    cancelEdit();
+});
 
+function cancelEdit() {
 
+    editingTaskIndex = null;
 
+    taskInput.value = "";
 
-
-
-
-
-
-
-// addTaskButton.addEventListener("click", function () {
-//     tasksList.innerHTML +=
-//         `
-// <li class="task">
-//                     <input type="checkbox" id="task-one" />
-//                     <label class="custom-checkbox" for="task-one">
-//                         <svg
-//                             fill="transparent"
-//                             xmlns="http://www.w3.org/2000/svg"
-//                             height="24px"
-//                             viewBox="0 -960 960 960"
-//                             width="24px"
-//                             fill="#e3e3e3">
-//                             <path
-//                                 d="M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z" />
-//                         </svg>
-//                     </label>
-//                     <label for="task-one" class="task-text"
-//                         >${taskInput.value}</label
-//                     >
-//                     <button class="delete-button">
-//                         <svg
-//                             fill="var(--secondary-color)"
-//                             xmlns="http://www.w3.org/2000/svg"
-//                             height="24px"
-//                             viewBox="0 -960 960 960"
-//                             width="24px"
-//                             fill="#e3e3e3">
-//                             <path
-//                                 d="M280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520ZM360-280h80v-360h-80v360Zm160 0h80v-360h-80v360ZM280-720v520-520Z" />
-//                         </svg>
-//                     </button>
-//                 </li>
-// `
-//     taskInput.value = "";
-// })
+    addTaskButton.textContent = "Add Task";
+}
