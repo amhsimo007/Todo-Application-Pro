@@ -22,7 +22,7 @@ Todo App Pro lets you add, complete, and delete tasks directly in the browser. T
 
 ## How to Use
 
-1. Open `indix.html` in your browser.
+1. Open `index.html` in your browser.
 2. Type a task into the input field.
 3. Press Enter or click the "add task" button to add it.
 4. Click the checkbox to mark a task complete.
