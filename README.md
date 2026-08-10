@@ -28,6 +28,10 @@ Todo App Pro lets you add, complete, and delete tasks directly in the browser. T
 4. Click the checkbox to mark a task complete.
 5. Click the delete button to remove a task.
 
+## or 
+
+click here https://amhsimo007.github.io/Todo-Application-Pro/
+
 ## Notes
 
 - This app runs entirely in the browser and does not require a server.
