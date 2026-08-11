@@ -6,7 +6,7 @@ const deleteAll = document.getElementById("delete-all-task-button");
 const cancelEditButton = document.getElementById("cancel-edit-button");
 
 let allTask = getTask();
-let editingTaskIndex = null;
+let editingTaskId = null;
 updateTaskList();
 
 form.addEventListener("submit", function (event) {
@@ -16,8 +16,8 @@ form.addEventListener("submit", function (event) {
 
 function updateTaskList() {
     tasksListUl.innerHTML = "";
-    allTask.forEach(function (task, taskIndex) {
-        const taskItem = createTaskItem(task, taskIndex);
+    allTask.forEach(function (task) {
+        const taskItem = createTaskItem(task);
         tasksListUl.appendChild(taskItem);
     })
 }
@@ -30,25 +30,40 @@ function addTask() {
         return;
     }
 
+
+    // =========================
     // EDIT
-    if (editingTaskIndex !== null) {
+    // =========================
 
-        allTask[editingTaskIndex].text = taskText;
+    if (editingTaskId !== null) {
 
-        editingTaskIndex = null;
+        const task = allTask.find(function (item) {
+            return item.id === editingTaskId;
+        });
 
+        if (!task) return;
+
+        task.text = taskText;
+
+        editingTaskId = null;
     }
 
+
+    // =========================
     // ADD
+    // =========================
+
     else {
 
         const taskObject = {
+            id: crypto.randomUUID(),
             text: taskText,
             completed: false
         };
 
         allTask.push(taskObject);
     }
+
 
     saveTask();
 
@@ -60,8 +75,8 @@ function addTask() {
 }
 
 
-function createTaskItem(task, taskIndex) {
-    const taskId = "task-" + taskIndex;
+function createTaskItem(task) {
+    const taskId = `task-${task.id}`;
     const taskLi = document.createElement("li");
     const taskText = task.text;
     taskLi.className = "task";
@@ -108,18 +123,25 @@ function createTaskItem(task, taskIndex) {
     `
     const editButton = taskLi.querySelector(".edit-button");
     editButton.addEventListener("click", function () {
-        editTaskItem(taskIndex);
+        editTaskItem(task.id);
     })
 
     const deleteButton = taskLi.querySelector(".delete-button");
     deleteButton.addEventListener("click", function () {
-        deleteTaskItem(taskIndex);
+        deleteTaskItem(task.id);
     })
 
     const checkbox = taskLi.querySelector("input");
     checkbox.checked = task.completed;
     checkbox.addEventListener("change", function () {
-        allTask[taskIndex].completed = checkbox.checked;
+        const currentTask = allTask.find(function (item) {
+            return item.id === task.id;
+        });
+
+        if (!currentTask) return;
+
+        currentTask.completed = checkbox.checked;
+
         saveTask();
     })
 
@@ -157,19 +179,26 @@ function getTask() {
     }
 }
 
-function deleteTaskItem(taskIndex) {
-    allTask = allTask.filter((_, i) => i !== taskIndex);
+function deleteTaskItem(taskId) {
+
+    allTask = allTask.filter(function (task) {
+        return task.id !== taskId;
+    });
+
     saveTask();
+
     updateTaskList();
 }
 
-function editTaskItem(taskIndex) {
+function editTaskItem(taskId) {
 
-    const task = allTask[taskIndex];
+    const task = allTask.find(function (item) {
+        return item.id === taskId;
+    });
 
     if (!task) return;
 
-    editingTaskIndex = taskIndex;
+    editingTaskId = taskId;
 
     taskInput.value = task.text;
 
@@ -184,6 +213,7 @@ deleteAll.addEventListener("click", function () {
 
 function deleteAllTask() {
     confirm("are you sure ?")
+
     localStorage.clear();
     allTask = [];
     saveTask();
@@ -197,7 +227,7 @@ cancelEditButton.addEventListener("click", function () {
 
 function cancelEdit() {
 
-    editingTaskIndex = null;
+    editingTaskId = null;
 
     taskInput.value = "";
 
