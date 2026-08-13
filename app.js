@@ -2,11 +2,14 @@ const form = document.getElementById("form");
 const taskInput = document.getElementById("task-input");
 const addTaskButton = document.getElementById("add-task-button");
 const tasksListUl = document.getElementById("tasks-list");
-const deleteAll = document.getElementById("delete-all-task-button");
 const cancelEditButton = document.getElementById("cancel-edit-button");
+const filterButtons = document.querySelectorAll(".filter-button");
+const tasksCount = document.getElementById("tasks-count");
+const clearCompletedButton = document.getElementById("clear-completed-button");
 
 let allTask = getTask();
 let editingTaskId = null;
+let currentFilter = "all";
 updateTaskList();
 
 form.addEventListener("submit", function (event) {
@@ -15,11 +18,19 @@ form.addEventListener("submit", function (event) {
 })
 
 function updateTaskList() {
+
     tasksListUl.innerHTML = "";
-    allTask.forEach(function (task) {
+
+    const filteredTasks = getFilteredTasks();
+
+    filteredTasks.forEach(function (task) {
+
         const taskItem = createTaskItem(task);
+
         tasksListUl.appendChild(taskItem);
     })
+
+    updateTaskCount();
 }
 
 function addTask() {
@@ -73,7 +84,6 @@ function addTask() {
 
     addTaskButton.textContent = "Add Task";
 }
-
 
 function createTaskItem(task) {
     const taskId = `task-${task.id}`;
@@ -165,11 +175,18 @@ function getTask() {
 
         const parsedTask = JSON.parse(task);
 
-        if (Array.isArray(parsedTask)) {
-            return parsedTask;
+        if (!Array.isArray(parsedTask)) {
+            return [];
         }
 
-        return [];
+        return parsedTask.map(function (task) {
+
+            return {
+                id: task.id || crypto.randomUUID(),
+                text: task.text,
+                completed: Boolean(task.completed)
+            };
+        });
 
     } catch (error) {
 
@@ -207,20 +224,6 @@ function editTaskItem(taskId) {
     taskInput.focus();
 }
 
-deleteAll.addEventListener("click", function () {
-    deleteAllTask();
-})
-
-function deleteAllTask() {
-    confirm("are you sure ?")
-
-    localStorage.clear();
-    allTask = [];
-    saveTask();
-    updateTaskList();
-
-}
-
 cancelEditButton.addEventListener("click", function () {
     cancelEdit();
 });
@@ -232,4 +235,74 @@ function cancelEdit() {
     taskInput.value = "";
 
     addTaskButton.textContent = "Add Task";
+}
+
+filterButtons.forEach(function (button) {
+
+    button.addEventListener("click", function () {
+
+        currentFilter = button.dataset.filter;
+
+        updateFilterButtons();
+
+        updateTaskList();
+    });
+});
+
+function updateFilterButtons() {
+
+    filterButtons.forEach(function (button) {
+
+        const filter = button.dataset.filter;
+
+        button.classList.toggle("active", filter === currentFilter);
+    });
+}
+
+function getFilteredTasks() {
+
+    if (currentFilter === "active") {
+
+        return allTask.filter(function (task) {
+            return !task.completed;
+        });
+    }
+
+    if (currentFilter === "completed") {
+
+        return allTask.filter(function (task) {
+            return task.completed;
+        });
+    }
+
+    return allTask;
+}
+
+function updateTaskCount() {
+
+    const activeTasks = allTask.filter(function (task) {
+        return !task.completed;
+    });
+
+    const count = activeTasks.length;
+
+    tasksCount.textContent =
+        `${count} ${count === 1 ? "task" : "tasks"} left`;
+}
+
+clearCompletedButton.addEventListener("click", function () {
+
+    clearCompletedTasks();
+
+});
+
+function clearCompletedTasks() {
+
+    allTask = allTask.filter(function (task) {
+        return !task.completed;
+    });
+
+    saveTask();
+
+    updateTaskList();
 }

@@ -110,8 +110,9 @@ h1 {
 }
 
 .container .form .add-task-button,
-.delete-all-task-button,
-.cancel-edit-button {
+.clear-completed-button,
+.cancel-edit-button,
+.filter-button {
     background-color: var(--accent-color);
     padding: 15px 20px;
     border-radius: 25px;
@@ -121,6 +122,14 @@ h1 {
     line-height: 160%;
     letter-spacing: 1px;
     cursor: pointer;
+}
+
+.container .form button:hover {
+    background-color: #00ffc358;
+}
+
+.container .filters button:hover {
+    background-color: #00ffc358;
 }
 
 .container .tasks-list .task {
@@ -188,6 +197,17 @@ input[type="checkbox"] {
     display: none;
 }
 
+.filters {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+}
+
+.filters .filter-button {
+    width: calc(100% / 3);
+}
+
 @media (max-width: 425px) {
 
     body {
@@ -217,7 +237,7 @@ input[type="checkbox"] {
 
     .container .form .task-input,
     .add-task-button,
-    .delete-all-task-button,
+    .clear-completed-button,
     .cancel-edit-button {
         width: 100%;
     }
@@ -245,7 +265,7 @@ input[type="checkbox"] {
 
     .container .form .task-input,
     .add-task-button,
-    .delete-all-task-button,
+    .clear-completed-button,
     .cancel-edit-button {
         width: 100%;
     }
@@ -256,7 +276,7 @@ input[type="checkbox"] {
         flex-wrap: wrap;
     }
 
-    .container .form .delete-all-task-button,
+    .container .form .clear-completed-button,
     .cancel-edit-button {
         width: 100%;
     }
